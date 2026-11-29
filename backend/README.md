@@ -25,6 +25,16 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+## Database configuration
+
+The backend uses PostgreSQL. If you do not already have a `backend/.env` file,
+copy `.env.example` to `.env` from the backend folder:
+
+    Copy-Item .env.example .env
+
+Replace the placeholders in `.env` with your own local database credentials.
+Do not commit or share the `.env` file. Do not overwrite an existing `.env`.
+
 ## Project setup
 
 ```bash

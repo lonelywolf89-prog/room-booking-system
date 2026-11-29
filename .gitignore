@@ -1,6 +1,7 @@
 # Rahsia dan konfigurasi persekitaran
 .env
 .env.*
+!.env.example
 
 # Pakej, cache dan hasil build
 node_modules/
