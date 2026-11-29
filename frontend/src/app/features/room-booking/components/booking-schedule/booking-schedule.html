@@ -1,0 +1,69 @@
+<section>
+  <h2>Jadual Tempahan</h2>
+  <form (ngSubmit)="loadBookings()">
+    <div class="filter-field">
+      <label for="date">Tarikh</label>
+      <input id="date" name="date" type="date" [(ngModel)]="date" />
+    </div>
+
+    <div class="filter-field">
+      <label for="booking-floor">Tingkat</label>
+      <select id="booking-floor" name="floor" [(ngModel)]="floor">
+        <option [ngValue]="null">Semua tingkat</option>
+        <option [ngValue]="8">8</option>
+        <option [ngValue]="9">9</option>
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="11">11</option>
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="status">Status</label>
+      <select id="status" name="status" [(ngModel)]="status">
+        <option value="">Semua status</option>
+        <option value="CONFIRMED">Confirmed</option>
+        <option value="CANCELLED">Cancelled</option>
+      </select>
+    </div>
+
+    <button type="submit">Cari</button>
+  </form>
+
+  @if (loading()) {
+    <p>Memuatkan tempahan...</p>
+  }
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  @if (cancelError()) {
+    <p role="alert">{{ cancelError() }}</p>
+  }
+
+  @if (!loading() && !error()) {
+    @if (bookings().length === 0) {
+      <p>Tiada tempahan ditemui.</p>
+    }
+    @for (booking of bookings(); track booking.id) {
+      <article>
+        <h3>{{ booking.title }}</h3>
+        <p>{{ booking.room.name }} · Tingkat {{ booking.room.floor }}</p>
+        <p>
+          {{ booking.startTime | date: 'dd/MM/yyyy HH:mm' : '+0800' }} –
+          {{ booking.endTime | date: 'HH:mm' : '+0800' }} (Malaysia)
+        </p>
+        <p>Oleh: {{ booking.bookedByName }} · Peserta: {{ booking.attendeeCount }}</p>
+        <p>Status: {{ booking.status }}</p>
+        @if (booking.status === 'CONFIRMED') {
+          <a [routerLink]="['/bookings', booking.id, 'edit']">Edit tempahan</a>
+          <button
+            type="button"
+            (click)="cancelBooking(booking)"
+            [disabled]="cancellingId() !== null"
+          >
+            {{ cancellingId() === booking.id ? 'Membatalkan...' : 'Batal Tempahan' }}
+          </button>
+        }
+      </article>
+    }
+  }
+</section>

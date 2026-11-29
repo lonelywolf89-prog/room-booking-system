@@ -1,0 +1,24 @@
+# Rahsia dan konfigurasi persekitaran
+.env
+.env.*
+
+# Pakej, cache dan hasil build
+node_modules/
+dist/
+coverage/
+.angular/
+*.tsbuildinfo
+
+# Dokumen dan gambar di folder utama
+/*.pdf
+/*.pptx
+/*.png
+/*.jpg
+/*.jpeg
+/~$*.pptx
+
+# Konfigurasi dan bahan bantuan alat AI
+.agents/
+.claude/
+/backend/AGENTS.md
+/backend/CLAUDE.md

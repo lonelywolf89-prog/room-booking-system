@@ -1,0 +1,58 @@
+<section>
+  <h2>Cari Bilik</h2>
+  <form (ngSubmit)="loadRooms()">
+    <div class="filter-field">
+      <label for="floor">Tingkat</label>
+      <select id="floor" name="floor" [(ngModel)]="floor">
+        <option [ngValue]="null">Semua tingkat</option>
+        <option [ngValue]="8">8</option>
+        <option [ngValue]="9">9</option>
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="11">11</option>
+      </select>
+    </div>
+
+    <div class="filter-field">
+      <label for="capacity">Kapasiti minimum</label>
+      <input
+        id="capacity"
+        name="capacity"
+        type="number"
+        min="1"
+        step="1"
+        [(ngModel)]="minCapacity"
+      />
+    </div>
+
+    <button type="submit">Cari</button>
+  </form>
+
+  @if (loading()) {
+    <p>Memuatkan bilik...</p>
+  }
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  @if (!loading() && !error()) {
+    @if (rooms().length === 0) {
+      <p>Tiada bilik ditemui.</p>
+    }
+    <div class="room-list">
+      @for (room of rooms(); track room.id) {
+        <article>
+          <h3>{{ room.name }}</h3>
+          <p>Tingkat {{ room.floor }} · Kapasiti {{ room.capacity }} orang</p>
+          <p>Kemudahan:</p>
+          <ul>
+            @for (item of room.facilities; track item.facilityId) {
+              <li>{{ item.facility.name }} ({{ item.quantity }})</li>
+            }
+          </ul>
+          @if (room.isActive) {
+            <a routerLink="/bookings/new" [queryParams]="{ roomId: room.id }">Tempah bilik ini</a>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

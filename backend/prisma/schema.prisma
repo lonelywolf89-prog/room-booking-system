@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model Room {
+  id          Int            @id @default(autoincrement())
+  floor       Int            // 8, 9, 10, 11
+  name        String         // "Bilik Mesyuarat Utama" | "Bilik Perbincangan"
+  capacity    Int
+  isActive    Boolean        @default(true)
+  facilities  RoomFacility[]
+  bookings    Booking[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@unique([floor, name])
+  @@index([floor])
+}
+
+model Facility {
+  id    Int            @id @default(autoincrement())
+  code  String         @unique
+  name  String
+  rooms RoomFacility[]
+}
+
+model RoomFacility {
+  roomId     Int
+  facilityId Int
+  quantity   Int      @default(1)
+
+  room       Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  facility   Facility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  @@id([roomId, facilityId])
+}
+
+model Booking {
+  id            Int           @id @default(autoincrement())
+  roomId        Int
+  bookedByName  String
+  bookedByEmail String
+  department    String?
+  title         String
+  attendeeCount Int
+  startTime     DateTime
+  endTime       DateTime
+  status        BookingStatus @default(CONFIRMED)
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  room          Room          @relation(fields: [roomId], references: [id], onDelete: Restrict)
+
+  @@index([roomId, startTime, endTime])
+  @@index([status])
+}

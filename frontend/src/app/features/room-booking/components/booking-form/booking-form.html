@@ -1,0 +1,118 @@
+<h2>{{ bookingId() === null ? 'Tempahan baharu' : 'Edit tempahan' }}</h2>
+<p>Waktu tempahan: 08:00–17:00 waktu Malaysia, sekurang-kurangnya 30 minit.</p>
+
+@if (loadingRooms()) {
+  <p>Memuatkan senarai bilik...</p>
+}
+@if (roomError()) {
+  <p role="alert">{{ roomError() }}</p>
+  <button type="button" (click)="loadRooms()">Cuba lagi</button>
+}
+@if (!loadingRooms() && !roomError() && rooms().length === 0) {
+  <p>Tiada bilik aktif untuk ditempah.</p>
+}
+@if (submitError()) {
+  <p role="alert">{{ submitError() }}</p>
+}
+@if (submitSuccess()) {
+  <p role="status">{{ submitSuccess() }}</p>
+}
+@if (roomSelectionMessage()) {
+  <p role="status">{{ roomSelectionMessage() }}</p>
+}
+@if (loadingBooking()) {
+  <p>Memuatkan tempahan...</p>
+}
+@if (bookingLoadError()) {
+  <p role="alert">{{ bookingLoadError() }}</p>
+}
+@if (!loadingBooking() && !bookingLoadError()) {
+  <form [formGroup]="form" (ngSubmit)="submitBooking()">
+    <p>
+      <label for="roomId">Bilik *</label><br />
+      <select id="roomId" formControlName="roomId">
+        <option [ngValue]="0">Pilih bilik</option>
+        @for (room of rooms(); track room.id) {
+          <option [ngValue]="room.id">
+            {{ room.name }} — Tingkat {{ room.floor }} ({{ room.capacity }} orang)
+          </option>
+        }
+      </select>
+      @if (form.controls.roomId.invalid && form.controls.roomId.touched) {
+        <span>Sila pilih bilik.</span>
+      }
+    </p>
+
+    <p>
+      <label for="title">Tajuk tempahan *</label><br />
+      <input id="title" type="text" formControlName="title" />
+      @if (form.controls.title.invalid && form.controls.title.touched) {
+        <span>Sila masukkan tajuk.</span>
+      }
+    </p>
+
+    <p>
+      <label for="bookedByName">Nama *</label><br />
+      <input id="bookedByName" type="text" formControlName="bookedByName" />
+      @if (form.controls.bookedByName.invalid && form.controls.bookedByName.touched) {
+        <span>Sila masukkan nama.</span>
+      }
+    </p>
+
+    <p>
+      <label for="bookedByEmail">E-mel *</label><br />
+      <input id="bookedByEmail" type="email" formControlName="bookedByEmail" />
+      @if (form.controls.bookedByEmail.invalid && form.controls.bookedByEmail.touched) {
+        <span>Sila masukkan e-mel yang sah.</span>
+      }
+    </p>
+
+    <p>
+      <label for="department">Jabatan</label><br />
+      <input id="department" type="text" formControlName="department" />
+    </p>
+
+    <p>
+      <label for="date">Tarikh *</label><br />
+      <input id="date" type="date" formControlName="date" />
+      @if (form.controls.date.invalid && form.controls.date.touched) {
+        <span>Sila pilih tarikh.</span>
+      }
+    </p>
+
+    <p>
+      <label for="startTime">Masa mula *</label><br />
+      <input id="startTime" type="time" step="60" formControlName="startTime" />
+      @if (form.controls.startTime.invalid && form.controls.startTime.touched) {
+        <span>Sila pilih masa mula.</span>
+      }
+    </p>
+
+    <p>
+      <label for="endTime">Masa tamat *</label><br />
+      <input id="endTime" type="time" step="60" formControlName="endTime" />
+      @if (form.controls.endTime.invalid && form.controls.endTime.touched) {
+        <span>Sila pilih masa tamat.</span>
+      }
+    </p>
+
+    <p>
+      <label for="attendeeCount">Bilangan peserta *</label><br />
+      <input id="attendeeCount" type="number" min="1" step="1" formControlName="attendeeCount" />
+      @if (form.controls.attendeeCount.invalid && form.controls.attendeeCount.touched) {
+        <span>Masukkan nombor bulat sekurang-kurangnya 1.</span>
+      }
+    </p>
+
+    <p>
+      <label for="notes">Nota</label><br />
+      <textarea id="notes" formControlName="notes"></textarea>
+    </p>
+
+    <button type="submit" [disabled]="submitting() || loadingRooms() || rooms().length === 0">
+      {{
+        submitting() ? 'Menyimpan...' : bookingId() === null ? 'Buat tempahan' : 'Simpan perubahan'
+      }}
+    </button>
+  </form>
+}

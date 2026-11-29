@@ -1,0 +1,89 @@
+h2 {
+  color: #123047;
+}
+
+form {
+  max-width: 650px;
+  padding: 1.5rem;
+  background: white;
+  border: 1px solid #dce5ed;
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 8px rgb(18 48 71 / 6%);
+}
+
+form p {
+  margin: 0 0 1.25rem;
+}
+
+label {
+  color: #334b60;
+  font-weight: bold;
+}
+
+input,
+select,
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.35rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #8a9eaf;
+  border-radius: 0.5rem;
+  color: #1d2b3a;
+  background: white;
+  font: inherit;
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+span,
+[role='alert'] {
+  color: #922020;
+}
+
+span {
+  display: block;
+  margin-top: 0.35rem;
+}
+
+button {
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border: 1px solid #165a88;
+  border-radius: 0.5rem;
+  color: white;
+  background: #165a88;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #123f61;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #216ba1;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  form {
+    padding: 1rem;
+  }
+
+  form button {
+    width: 100%;
+  }
+}

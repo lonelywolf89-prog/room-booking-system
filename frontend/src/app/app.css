@@ -1,0 +1,26 @@
+header {
+  background: #123047;
+  color: white;
+  padding: 1.25rem 2rem;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+main {
+  max-width: 1100px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+nav {
+  display: flex;
+  gap: 1.25rem;
+  margin-top: 0.75rem;
+}
+
+nav a {
+  color: white;
+}
