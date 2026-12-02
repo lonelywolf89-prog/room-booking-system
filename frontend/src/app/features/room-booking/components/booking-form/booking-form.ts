@@ -7,6 +7,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { BookingApi } from '../../services/booking-api';
 import { ActivatedRoute } from '@angular/router';
 import { formatDate } from '@angular/common';
+import { AuthApi } from '../../../auth/auth-api';
 
 @Component({
   selector: 'app-booking-form',
@@ -20,6 +21,7 @@ export class BookingForm implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly subscriptions = new Subscription();
   private readonly bookingApi = inject(BookingApi);
+  private readonly auth = inject(AuthApi);
 
   protected readonly rooms = signal<Room[]>([]);
   protected readonly loadingRooms = signal(false);
@@ -46,8 +48,14 @@ export class BookingForm implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
+    this.fillAccountDetails();
     this.loadRooms();
     this.loadBooking();
+  }
+
+  private fillAccountDetails(): void {
+    const user = this.auth.user();
+    if (user) this.form.patchValue({ bookedByName: user.name, bookedByEmail: user.email });
   }
 
   ngOnDestroy(): void {
@@ -105,6 +113,10 @@ export class BookingForm implements OnInit, OnDestroy {
             this.bookingLoadError.set('Tempahan yang dibatalkan tidak boleh diedit.');
             return;
           }
+          if (!booking.canManage) {
+            this.bookingLoadError.set('Anda hanya boleh mengedit tempahan sendiri.');
+            return;
+          }
 
           this.form.patchValue({
             roomId: booking.roomId,
@@ -131,7 +143,7 @@ export class BookingForm implements OnInit, OnDestroy {
   }
 
   protected submitBooking(): void {
-    if (this.submitting()) return;
+    if (this.submitting() || this.loadingBooking() || this.bookingLoadError()) return;
 
     this.submitError.set('');
     this.submitSuccess.set('');
@@ -178,7 +190,7 @@ export class BookingForm implements OnInit, OnDestroy {
               ? `Tempahan berjaya dibuat. ID: ${savedBooking.id}`
               : `Tempahan ${savedBooking.id} berjaya dikemas kini.`,
           );
-          if (bookingId === null) this.form.reset();
+          if (bookingId === null) { this.form.reset(); this.fillAccountDetails(); }
         },
         error: (error: unknown) => {
           console.error('Gagal menyimpan tempahan:', error);
@@ -186,7 +198,11 @@ export class BookingForm implements OnInit, OnDestroy {
 
           let message = 'Tempahan tidak dapat disimpan. Sila cuba lagi.';
           if (error instanceof HttpErrorResponse) {
-            if (error.status === 409) {
+            if (error.status === 403) {
+              message = 'Anda tidak dibenarkan mengubah tempahan ini.';
+            } else if (error.status === 401) {
+              message = 'Sesi tamat. Sila log masuk semula.';
+            } else if (error.status === 409) {
               message = 'Bilik sudah ditempah pada waktu tersebut. Pilih waktu lain.';
             } else if (error.status === 400) {
               const body: unknown = error.error;

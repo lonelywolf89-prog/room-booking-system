@@ -2,6 +2,8 @@ import { Test } from '@nestjs/testing';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { BookingsService } from './bookings.service.js';
 
+const actor = { id: 1, username: 'admin', name: 'Admin', email: 'admin@example.com', role: 'ADMIN' as const, mustChangePassword: false };
+
 describe('BookingsService', () => {
   it('returns a booking by id', async () => {
     const booking = { id: 12, title: 'Ujian', room: { id: 1 } };
@@ -14,7 +16,7 @@ describe('BookingsService', () => {
     }).compile();
 
     const service = module.get(BookingsService);
-    await expect(service.findOne(12)).resolves.toEqual(booking);
+    await expect(service.findOne(12, actor)).resolves.toEqual({ ...booking, canManage: false });
     expect(findUnique).toHaveBeenCalledWith({
       where: { id: 12 },
       include: { room: true },
@@ -31,7 +33,7 @@ describe('BookingsService', () => {
     }).compile();
 
     const service = module.get(BookingsService);
-    await expect(service.findOne(999)).rejects.toMatchObject({ status: 404 });
+    await expect(service.findOne(999, actor)).rejects.toMatchObject({ status: 404 });
   });
   it('applies filters using Malaysian calendar-day boundaries', async () => {
     const bookings = [{ id: 1, title: 'Mesyuarat Contoh' }];
@@ -50,7 +52,7 @@ describe('BookingsService', () => {
       roomId: 1,
       status: 'CONFIRMED' as const,
     };
-    await expect(service.findAll(filters)).resolves.toEqual(bookings);
+    await expect(service.findAll(filters, actor)).resolves.toEqual(bookings.map(booking => ({ ...booking, canManage: false })));
     expect(findMany).toHaveBeenCalledWith({
       where: {
         startTime: {
@@ -112,7 +114,7 @@ describe('BookingsService.create — time rules', () => {
     }).compile();
     const service = module.get(BookingsService);
     await expect(
-      service.create({ ...input, startTime, endTime }),
+      service.create({ ...input, startTime, endTime }, actor),
     ).rejects.toMatchObject({ status: 400 });
   });
 });
@@ -145,7 +147,7 @@ describe('BookingsService.create — room rules', () => {
       ],
     }).compile();
     await expect(
-      module.get(BookingsService).create(input),
+      module.get(BookingsService).create(input, actor),
     ).rejects.toMatchObject({ status: 400 });
   });
 
@@ -167,7 +169,7 @@ describe('BookingsService.create — room rules', () => {
       ],
     }).compile();
     await expect(
-      module.get(BookingsService).create(input),
+      module.get(BookingsService).create(input, actor),
     ).rejects.toMatchObject({ status: 409 });
   });
 
@@ -189,7 +191,7 @@ describe('BookingsService.create — room rules', () => {
         },
       ],
     }).compile();
-    await expect(module.get(BookingsService).create(input)).resolves.toEqual({
+    await expect(module.get(BookingsService).create(input, actor)).resolves.toEqual({
       id: 3,
     });
     expect(create).toHaveBeenCalledOnce();
@@ -212,7 +214,7 @@ describe('BookingsService.create — room rules', () => {
       }).compile();
 
       await expect(
-        module.get(BookingsService).cancel(1),
+        module.get(BookingsService).cancel(1, actor),
       ).resolves.toMatchObject({ status: 'CANCELLED' });
       expect(updateMany).toHaveBeenCalledWith({
         where: { id: 1, status: 'CONFIRMED' },
@@ -238,7 +240,7 @@ describe('BookingsService.create — room rules', () => {
         ],
       }).compile();
 
-      await expect(module.get(BookingsService).cancel(1)).rejects.toMatchObject(
+      await expect(module.get(BookingsService).cancel(1, actor)).rejects.toMatchObject(
         { status: 400 },
       );
     });
@@ -260,7 +262,7 @@ describe('BookingsService.create — room rules', () => {
       }).compile();
 
       await expect(
-        module.get(BookingsService).cancel(999999),
+        module.get(BookingsService).cancel(999999, actor),
       ).rejects.toMatchObject({ status: 404 });
     });
   });
@@ -303,7 +305,7 @@ describe('BookingsService.create — room rules', () => {
       }).compile();
 
       await expect(
-        module.get(BookingsService).update(8, { title: 'Tajuk baharu' }),
+        module.get(BookingsService).update(8, { title: 'Tajuk baharu' }, actor),
       ).resolves.toMatchObject({ title: 'Tajuk baharu' });
       expect(findFirst).toHaveBeenCalledWith({
         where: {
@@ -335,7 +337,7 @@ describe('BookingsService.create — room rules', () => {
       }).compile();
 
       await expect(
-        module.get(BookingsService).update(9, { title: 'Tidak dibenarkan' }),
+        module.get(BookingsService).update(9, { title: 'Tidak dibenarkan' }, actor),
       ).rejects.toMatchObject({ status: 400 });
     });
   });

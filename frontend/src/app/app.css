@@ -24,3 +24,11 @@ nav {
 nav a {
   color: white;
 }
+
+.header-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.account-controls { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; font-size: 0.9rem; }
+.account-controls button, .login-link { color: white; background: transparent; border: 1px solid #99b2c6; border-radius: 0.35rem; padding: 0.4rem 0.7rem; cursor: pointer; text-decoration: none; }
+.account-controls button:disabled { opacity: 0.6; }
+:host-context(:fullscreen) .sign-in-link { display: none; }
+.account-controls button:focus-visible, .login-link:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+nav { flex-wrap: wrap; }

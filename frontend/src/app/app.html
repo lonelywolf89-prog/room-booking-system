@@ -1,9 +1,31 @@
 <header>
-  <h1>Sistem Tempahan Bilik</h1>
+  <div class="header-row">
+    <h1>Sistem Tempahan Bilik</h1>
+    <div class="account-controls">
+      @if (auth.checking()) {
+        <span role="status">Menyemak sesi...</span>
+      } @else if (auth.user(); as user) {
+        <span>{{ user.name }} · {{ user.role === 'ADMIN' ? 'Admin' : 'Pengguna' }}</span>
+        <a class="login-link" routerLink="/change-password">Tukar kata laluan</a>
+        <button type="button" (click)="logout()" [disabled]="loggingOut()">{{ loggingOut() ? 'Sedang log keluar...' : 'Log keluar' }}</button>
+      } @else {
+        <a class="login-link sign-in-link" routerLink="/login">Log masuk</a>
+      }
+    </div>
+  </div>
+  @if (auth.sessionError()) { <p role="alert">{{ auth.sessionError() }}</p> }
+  @if (logoutError()) { <p role="alert">{{ logoutError() }}</p> }
   <nav aria-label="Navigasi utama">
-    <a routerLink="/">Bilik</a>
+    <a routerLink="/">Tempahan hari ini</a>
+    @if (auth.user() && !auth.user()?.mustChangePassword) {
+    <a routerLink="/rooms">Bilik</a>
+    <a routerLink="/calendar">Kalendar</a>
     <a routerLink="/bookings">Jadual Tempahan</a>
     <a routerLink="/bookings/new">Tempahan Baharu</a>
+    }
+    @if (auth.user()?.role === 'ADMIN') {
+      <a routerLink="/admin/users">Pengguna</a>
+    }
   </nav>
 </header>
 <main><router-outlet></router-outlet></main>

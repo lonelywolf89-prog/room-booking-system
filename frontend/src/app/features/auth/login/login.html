@@ -1,0 +1,30 @@
+<section aria-labelledby="login-title">
+  <h2 id="login-title">Log masuk</h2>
+  @if (auth.user(); as user) {
+    <p>Anda telah log masuk sebagai {{ user.name }}.</p>
+    <a [routerLink]="user.mustChangePassword ? '/change-password' : '/calendar'">{{ user.mustChangePassword ? 'Tukar kata laluan sementara' : 'Buka kalendar' }}</a>
+  } @else {
+    <p>Gunakan akaun yang disediakan oleh pentadbir.</p>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label for="login-username">Nama pengguna</label>
+      <input id="login-username" type="text" formControlName="username" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="username-error" />
+      <div id="username-error">
+        @if (form.controls.username.touched && form.controls.username.invalid) {
+          <p class="error">Gunakan 3–32 aksara: huruf, nombor, titik, garis bawah atau sempang.</p>
+        }
+      </div>
+      <label for="login-password">Kata laluan</label>
+      <input id="login-password" type="password" formControlName="password" autocomplete="current-password" maxlength="128" required aria-describedby="password-error" />
+      <div id="password-error">
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <p class="error">Masukkan kata laluan anda (maksimum 128 aksara).</p>
+        }
+      </div>
+      @if (error()) { <p role="alert" class="error">{{ error() }}</p> }
+      <button type="submit" [disabled]="submitting() || auth.checking()">
+        {{ submitting() ? 'Sedang log masuk...' : auth.checking() ? 'Menyemak sesi...' : 'Log masuk' }}
+      </button>
+    </form>
+  }
+  <a class="back" routerLink="/">Kembali ke halaman utama</a>
+</section>

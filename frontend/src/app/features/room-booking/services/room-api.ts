@@ -6,7 +6,7 @@ import { Room } from '../models/room';
 @Injectable({ providedIn: 'root' })
 export class RoomApi {
   private readonly http = inject(HttpClient);
-  private readonly url = 'http://localhost:3001/rooms';
+  private readonly url = 'http://localhost:3000/rooms';
 
   getRooms(floor?: number, minCapacity?: number): Observable<Room[]> {
     let params = new HttpParams();

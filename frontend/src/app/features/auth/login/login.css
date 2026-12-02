@@ -1,0 +1,10 @@
+section { max-width: 440px; margin: 2rem auto; padding: 2rem; background: white; border-radius: 0.75rem; box-shadow: 0 4px 18px #12304710; }
+h2 { margin-top: 0; }
+form { display: grid; gap: 0.5rem; margin: 1.5rem 0; }
+input { width: 100%; padding: 0.75rem; border: 1px solid #8295a6; border-radius: 0.35rem; }
+button { padding: 0.75rem; background: #123047; color: white; border: 0; border-radius: 0.35rem; cursor: pointer; }
+button:disabled { opacity: 0.65; cursor: wait; }
+.error { color: #a32232; margin: 0.25rem 0 0.75rem; }
+a { color: #1454a1; }
+.back { display: inline-block; margin-top: 1rem; }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #2463a6; outline-offset: 3px; }

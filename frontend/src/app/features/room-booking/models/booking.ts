@@ -3,6 +3,8 @@ import { Room } from './room';
 export type BookingStatus = 'CONFIRMED' | 'CANCELLED';
 
 export interface Booking {
+  canManage?: boolean;
+  userId?: number | null;
   id: number;
   roomId: number;
   bookedByName: string;

@@ -46,8 +46,22 @@ describe('BookingSchedule', () => {
     ).toContain('Tidak dapat memuatkan tempahan');
   });
 
+  it('hides edit and cancel controls on other users bookings', async () => {
+    await TestBed.configureTestingModule({
+      imports: [BookingSchedule],
+      providers: [provideRouter([]), { provide: BookingApi, useValue: { getBookings: () => of([
+        { id: 3, title: 'Other meeting', status: 'CONFIRMED', canManage: false, room: { name: 'Room', floor: 8 }, startTime: '2030-01-02T01:00:00Z', endTime: '2030-01-02T02:00:00Z' },
+      ]) } }],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(BookingSchedule);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('article button')).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('article a')).toBeNull();
+  });
+
   describe('BookingSchedule cancellation', () => {
     const booking = {
+      canManage: true,
       id: 9,
       title: 'Mesyuarat Contoh',
       bookedByName: 'Ali',

@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -9,12 +10,23 @@ import { BookingFilterDto } from './dto/booking-filter.dto.js';
 import { Prisma } from '@prisma/client';
 import { CreateBookingDto } from './dto/create-booking.dto.js';
 import { UpdateBookingDto } from './dto/update-booking.dto.js';
+import type { AuthenticatedRequest } from '../auth/auth.guards.js';
+
+type BookingActor = AuthenticatedRequest['user'];
 
 @Injectable()
 export class BookingsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  findAll(filters: BookingFilterDto) {
+  private canManage(booking: { userId: number | null }, actor: BookingActor): boolean {
+    return actor.role === 'ADMIN' || booking.userId === actor.id;
+  }
+
+  private assertOwner(booking: { userId: number | null }, actor: BookingActor): void {
+    if (!this.canManage(booking, actor)) throw new ForbiddenException('You can only change your own bookings.');
+  }
+
+  async findAll(filters: BookingFilterDto, actor: BookingActor) {
     const startOfDay = filters.date
       ? new Date(`${filters.date}T00:00:00+08:00`)
       : undefined;
@@ -22,7 +34,7 @@ export class BookingsService {
       ? new Date(startOfDay.getTime() + 24 * 60 * 60 * 1000)
       : undefined;
 
-    return this.prisma.booking.findMany({
+    const bookings = await this.prisma.booking.findMany({
       where: {
         ...(startOfDay && { startTime: { gte: startOfDay, lt: endOfDay } }),
         ...(filters.floor !== undefined && { room: { floor: filters.floor } }),
@@ -32,17 +44,18 @@ export class BookingsService {
       include: { room: true },
       orderBy: { startTime: 'asc' },
     });
+    return bookings.map(booking => ({ ...booking, canManage: booking.status === 'CONFIRMED' && this.canManage(booking, actor) }));
   }
-  async findOne(id: number) {
+  async findOne(id: number, actor: BookingActor) {
     const booking = await this.prisma.booking.findUnique({
       where: { id },
       include: { room: true },
     });
 
     if (!booking) throw new NotFoundException('Booking not found');
-    return booking;
+    return { ...booking, canManage: booking.status === 'CONFIRMED' && this.canManage(booking, actor) };
   }
-  async create(input: CreateBookingDto) {
+  async create(input: CreateBookingDto, actor: BookingActor) {
     const { start, end } = this.validateTimes(input.startTime, input.endTime);
 
     const room = await this.prisma.room.findUnique({
@@ -66,7 +79,10 @@ export class BookingsService {
 
     try {
       return await this.prisma.booking.create({
-        data: { ...input, startTime: start, endTime: end },
+        data: {
+          ...input, startTime: start, endTime: end,
+          userId: actor.id, bookedByName: actor.name, bookedByEmail: actor.email,
+        },
         include: { room: true },
       });
     } catch (error) {
@@ -81,15 +97,16 @@ export class BookingsService {
     }
   }
 
-  async cancel(id: number) {
+  async cancel(id: number, actor: BookingActor) {
     const result = await this.prisma.booking.updateMany({
-      where: { id, status: 'CONFIRMED' },
+      where: { id, status: 'CONFIRMED', ...(actor.role !== 'ADMIN' && { userId: actor.id }) },
       data: { status: 'CANCELLED' },
     });
 
     if (result.count === 0) {
       const booking = await this.prisma.booking.findUnique({ where: { id } });
       if (!booking) throw new NotFoundException('Booking not found');
+      this.assertOwner(booking, actor);
       throw new BadRequestException('Booking is already cancelled');
     }
 
@@ -140,7 +157,7 @@ export class BookingsService {
 
     return { start, end };
   }
-  async update(id: number, input: UpdateBookingDto) {
+  async update(id: number, input: UpdateBookingDto, actor: BookingActor) {
     if (Object.values(input).some((value) => value === null)) {
       throw new BadRequestException('Fields cannot be null');
     }
@@ -150,6 +167,7 @@ export class BookingsService {
         await tx.$queryRaw`SELECT "id" FROM "Booking" WHERE "id" = ${id} FOR UPDATE`;
         const existing = await tx.booking.findUnique({ where: { id } });
         if (!existing) throw new NotFoundException('Booking not found');
+        this.assertOwner(existing, actor);
         if (existing.status === 'CANCELLED') {
           throw new BadRequestException('Cancelled bookings cannot be edited');
         }
@@ -183,6 +201,9 @@ export class BookingsService {
           where: { id },
           data: {
             ...input,
+            userId: existing.userId,
+            bookedByName: existing.bookedByName,
+            bookedByEmail: existing.bookedByEmail,
             roomId,
             attendeeCount,
             startTime: start,

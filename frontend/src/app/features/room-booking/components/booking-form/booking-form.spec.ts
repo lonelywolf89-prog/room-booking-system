@@ -1,3 +1,4 @@
+import { AuthApi } from '../../../auth/auth-api';
 import { By } from '@angular/platform-browser';
 import { FormGroupDirective } from '@angular/forms';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -9,6 +10,7 @@ import { BookingForm } from './booking-form';
 import { HttpErrorResponse } from '@angular/common/http';
 
 const existingBooking = {
+  canManage: true,
   id: 12,
   roomId: 1,
   bookedByName: 'Pengguna Ujian',
@@ -33,6 +35,7 @@ describe('BookingForm', () => {
       imports: [BookingForm],
       providers: [
         provideRouter([]),
+        { provide: AuthApi, useValue: { user: () => ({ id: 1, name: 'Pengguna Ujian', email: 'ujian@example.com' }) } },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -77,6 +80,26 @@ describe('BookingForm', () => {
   it('creates the component', async () => {
     await createFixture();
     expect(fixture.componentInstance).toBeTruthy();
+  });
+
+  it('prefills and locks organiser details from the signed-in account', async () => {
+    await createFixture();
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    const name = page.querySelector('#bookedByName') as HTMLInputElement;
+    expect(name.value).toBe('Pengguna Ujian');
+    expect(name.readOnly).toBe(true);
+    expect((page.querySelector('#bookedByEmail') as HTMLInputElement).readOnly).toBe(true);
+  });
+
+  it('blocks direct edit-page access for another user booking', async () => {
+    editId = '12';
+    vi.spyOn(TestBed.inject(BookingApi), 'getBooking').mockReturnValue(of({ ...existingBooking, canManage: false }));
+    await createFixture();
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.textContent).toContain('Anda hanya boleh mengedit tempahan sendiri');
+    expect(page.querySelector('form')).toBeNull();
   });
 
   it('sends a valid new booking using Malaysia time', async () => {

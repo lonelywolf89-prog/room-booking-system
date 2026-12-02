@@ -1,0 +1,85 @@
+<section aria-labelledby="availability-title">
+  <div class="board-heading">
+    <div>
+      <p class="eyebrow">TINGKAT 8–11 · HARI INI</p>
+      <h2 id="availability-title">Tempahan Bilik</h2>
+      <p>{{ now() | date: 'EEEE, dd MMMM yyyy' : '+0800' }} · Waktu Malaysia</p>
+    </div>
+    <div class="clock"><strong>{{ now() | date: 'HH:mm:ss' : '+0800' }}</strong><span>Waktu operasi 08:00–17:00</span></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="floor-filter">
+      <label for="display-floor">Tingkat</label>
+      <select id="display-floor" [ngModel]="floor()" (ngModelChange)="changeFloor($event)">
+        <option [ngValue]="null">Semua tingkat</option>
+        <option [ngValue]="8">8</option><option [ngValue]="9">9</option>
+        <option [ngValue]="10">10</option><option [ngValue]="11">11</option>
+      </select>
+    </div>
+    <div class="actions">
+      <button type="button" (click)="refresh()" [disabled]="loading()">{{ loading() ? 'Mengemas kini...' : 'Muat semula' }}</button>
+      <button type="button" (click)="fullscreen()">Paparan penuh</button>
+    </div>
+  </div>
+  @if (filterWarning()) { <p role="status">{{ filterWarning() }}</p> }
+  @if (fullscreenError()) { <p role="status">{{ fullscreenError() }}</p> }
+  @if (error()) { <p class="warning" role="alert">{{ error() }}</p> }
+  @if (!error() && snapshot() && stale()) {
+    <p class="warning" role="alert">Data belum dikemas kini. Status bilik tidak dapat disahkan.</p>
+  }
+  <div class="summary">
+    @if (snapshot() && !stale()) {
+      <span><strong>{{ availableCount() }}</strong> tersedia</span>
+      <span><strong>{{ occupiedCount() }}</strong> sedang digunakan</span>
+    }
+    <span class="updated">Kemas kini automatik setiap 30 saat.
+      @if (snapshot(); as snapshot) { Terakhir: {{ snapshot.data.generatedAt | date: 'dd/MM HH:mm:ss' : '+0800' }} }
+    </span>
+  </div>
+
+  @if (loading() && !snapshot()) { <p role="status">Memuatkan tempahan bilik...</p> }
+  <div class="room-grid" [attr.aria-busy]="loading()">
+    @for (room of rooms(); track room.id) {
+      <article class="room-card" [class]="'room-card ' + room.status">
+        <div class="room-heading">
+          <span class="floor-badge">TINGKAT {{ room.floor }}</span>
+          <span>{{ room.capacity }} orang</span>
+        </div>
+        <h3>{{ room.name }}</h3>
+        <p class="status"><span class="dot" aria-hidden="true"></span>
+          {{ room.status === 'available' ? 'Tersedia sekarang' : room.status === 'occupied' ? 'Sedang digunakan' : room.status === 'closed' ? 'Di luar waktu operasi' : 'Status tidak diketahui' }}
+        </p>
+        <div class="current-meeting">
+          @if (room.status === 'unknown') {
+            <p>Menunggu maklumat terkini.</p>
+          } @else if (room.current; as meeting) {
+            <h4>{{ meeting.title }}</h4>
+            <p>{{ meeting.startTime | date: 'HH:mm' : '+0800' }}–{{ meeting.endTime | date: 'HH:mm' : '+0800' }}</p>
+            <p>Penganjur: {{ meeting.bookedByName }}</p>
+          } @else if (room.status === 'available') {
+            <h4>Tiada mesyuarat sedang berlangsung</h4>
+            <p>Tersedia sehingga {{ room.availableUntil | date: 'HH:mm' : '+0800' }}.</p>
+          } @else {
+            <h4>Waktu operasi 08:00–17:00</h4>
+            <p>Semak mesyuarat seterusnya di bawah.</p>
+          }
+        </div>
+        @if (room.status !== 'unknown') {
+          <div class="upcoming">
+            <h4>Seterusnya hari ini</h4>
+            <ul>
+              @for (meeting of room.upcoming.slice(0, 3); track meeting.id) {
+                <li><strong>{{ meeting.startTime | date: 'HH:mm' : '+0800' }}–{{ meeting.endTime | date: 'HH:mm' : '+0800' }}</strong>
+                  <span>{{ meeting.title }}</span><small>Penganjur: {{ meeting.bookedByName }}</small></li>
+              } @empty { <li>Tiada lagi tempahan hari ini.</li> }
+            </ul>
+            @if (room.upcoming.length > 3) { <p>+ {{ room.upcoming.length - 3 }} lagi tempahan hari ini.</p> }
+          </div>
+        }
+      </article>
+    } @empty {
+      @if (snapshot() && !error() && !loading()) { <p>Tiada bilik aktif untuk tingkat ini.</p> }
+    }
+  </div>
+</section>

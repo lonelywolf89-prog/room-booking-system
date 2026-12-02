@@ -18,7 +18,7 @@ describe('RoomApi', () => {
 
     const request = http.expectOne(
       (req) =>
-        req.url === 'http://localhost:3001/rooms' &&
+        req.url === 'http://localhost:3000/rooms' &&
         req.params.get('floor') === '8' &&
         req.params.get('minCapacity') === '10',
     );

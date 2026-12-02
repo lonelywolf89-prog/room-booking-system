@@ -53,7 +53,7 @@
 
     <p>
       <label for="bookedByName">Nama *</label><br />
-      <input id="bookedByName" type="text" formControlName="bookedByName" />
+      <input id="bookedByName" type="text" formControlName="bookedByName" readonly />
       @if (form.controls.bookedByName.invalid && form.controls.bookedByName.touched) {
         <span>Sila masukkan nama.</span>
       }
@@ -61,7 +61,7 @@
 
     <p>
       <label for="bookedByEmail">E-mel *</label><br />
-      <input id="bookedByEmail" type="email" formControlName="bookedByEmail" />
+      <input id="bookedByEmail" type="email" formControlName="bookedByEmail" readonly />
       @if (form.controls.bookedByEmail.invalid && form.controls.bookedByEmail.touched) {
         <span>Sila masukkan e-mel yang sah.</span>
       }

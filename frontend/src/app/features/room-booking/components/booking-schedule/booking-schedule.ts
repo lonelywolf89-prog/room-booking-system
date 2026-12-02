@@ -55,6 +55,7 @@ export class BookingSchedule implements OnInit, OnDestroy {
       });
   }
   protected cancelBooking(booking: Booking): void {
+    if (!booking.canManage || booking.status !== 'CONFIRMED') return;
     if (this.cancellingId() !== null) return;
     if (!window.confirm(`Batalkan tempahan "${booking.title}"?`)) return;
 

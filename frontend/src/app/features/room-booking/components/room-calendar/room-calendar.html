@@ -1,0 +1,110 @@
+<section aria-labelledby="calendar-title">
+  <header class="calendar-heading">
+    <div>
+      <h2 id="calendar-title">Kalendar Bilik</h2>
+      <p>Pilih tarikh untuk melihat tempahan bilik. Waktu Malaysia (UTC+8).</p>
+    </div>
+    <div class="floor-filter">
+      <label for="calendar-floor">Tingkat</label>
+      <select id="calendar-floor" [(ngModel)]="floor" (ngModelChange)="loadBookings()">
+        <option [ngValue]="null">Semua tingkat</option>
+        <option [ngValue]="8">8</option>
+        <option [ngValue]="9">9</option>
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="11">11</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="month-toolbar">
+    <h3 id="month-title" aria-live="polite">{{ monthLabel() }}</h3>
+    <div class="month-actions">
+      <button type="button" aria-label="Bulan sebelumnya" (click)="changeMonth(-1)">← Sebelum</button>
+      <button type="button" (click)="goToToday()">Hari ini</button>
+      <button type="button" aria-label="Bulan seterusnya" (click)="changeMonth(1)">Seterusnya →</button>
+      <button type="button" (click)="loadBookings()" [disabled]="loading()">Muat semula</button>
+    </div>
+  </div>
+
+  <div class="legend" aria-label="Petunjuk status">
+    <span class="indicator confirmed"><span class="dot" aria-hidden="true"></span>Disahkan</span>
+    <span class="indicator cancelled"><span class="dot" aria-hidden="true"></span>Dibatalkan</span>
+  </div>
+  @if (loading()) {
+    <p role="status">Memuatkan tempahan...</p>
+  }
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+
+  <div class="table-scroll" [attr.aria-busy]="loading()">
+    <table aria-labelledby="month-title">
+      <thead>
+        <tr>
+          @for (weekday of weekdays; track weekday) {
+            <th scope="col">{{ weekday }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (week of weeks(); track $index) {
+          <tr>
+            @for (day of week; track $index) {
+              <td [class.empty]="!day">
+                @if (day) {
+                  <button
+                    type="button"
+                    class="day"
+                    [class.today]="day.date === today()"
+                    [class.selected]="day.date === selectedDate()"
+                    [attr.aria-label]="day.date + (bookingsByDate().get(day.date) ? ', ' + bookingsByDate().get(day.date)!.confirmed + ' disahkan, ' + bookingsByDate().get(day.date)!.cancelled + ' dibatalkan' : '')"
+                    [attr.data-date]="day.date"
+                    [attr.aria-pressed]="day.date === selectedDate()"
+                    [attr.aria-current]="day.date === today() ? 'date' : null"
+                    (click)="selectedDate.set(day.date)"
+                  >
+                    <span class="day-number">{{ day.day }}</span>
+                    @if (day.date === today()) { <span class="today-label">Hari ini</span> }
+                    @if (bookingsByDate().get(day.date); as group) {
+                      @if (group.confirmed) {
+                        <span class="indicator confirmed"><span class="dot" aria-hidden="true"></span>{{ group.confirmed }} disahkan</span>
+                      }
+                      @if (group.cancelled) {
+                        <span class="indicator cancelled"><span class="dot" aria-hidden="true"></span>{{ group.cancelled }} dibatalkan</span>
+                      }
+                    }
+                  </button>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <aside class="selection-panel" aria-live="polite">
+    @if (selectedDate(); as date) {
+      <h3>Tarikh dipilih: {{ date }}</h3>
+      <p>{{ floor === null ? 'Semua tingkat' : 'Tingkat ' + floor }}</p>
+      @if (!loading() && !error()) {
+        @for (booking of selectedBookings(); track booking.id) {
+          <article class="booking-detail">
+            <h4>{{ booking.title }}</h4>
+            <span class="indicator" [class.confirmed]="booking.status === 'CONFIRMED'" [class.cancelled]="booking.status === 'CANCELLED'">
+              <span class="dot" aria-hidden="true"></span>
+              {{ booking.status === 'CONFIRMED' ? 'Disahkan' : 'Dibatalkan' }}
+            </span>
+            <p>{{ booking.startTime | date: 'HH:mm' : '+0800' }}–{{ booking.endTime | date: 'HH:mm' : '+0800' }} · Waktu Malaysia</p>
+            <p>{{ booking.room.name }} · Tingkat {{ booking.room.floor }}</p>
+            <p>Penganjur: {{ booking.bookedByName }} · {{ booking.attendeeCount }} peserta</p>
+          </article>
+        } @empty {
+          <p>Tiada tempahan pada tarikh ini untuk tingkat yang dipilih.</p>
+        }
+      }
+    } @else {
+      <h3>Pilih tarikh pada kalendar</h3>
+    }
+  </aside>
+</section>

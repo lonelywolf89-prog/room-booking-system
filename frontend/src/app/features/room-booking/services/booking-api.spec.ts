@@ -18,7 +18,7 @@ describe('BookingApi', () => {
 
     const request = http.expectOne(
       (req) =>
-        req.url === 'http://localhost:3001/bookings' &&
+        req.url === 'http://localhost:3000/bookings' &&
         req.params.get('date') === '2030-01-02' &&
         req.params.get('floor') === '8' &&
         req.params.get('status') === 'CONFIRMED',
@@ -40,7 +40,7 @@ describe('BookingApi', () => {
       status = booking.status;
     });
 
-    const request = http.expectOne('http://localhost:3001/bookings/9/cancel');
+    const request = http.expectOne('http://localhost:3000/bookings/9/cancel');
     expect(request.request.method).toBe('PATCH');
     request.flush({ id: 9, status: 'CANCELLED' });
     expect(status).toBe('CANCELLED');
@@ -58,7 +58,7 @@ describe('BookingApi', () => {
       receivedTitle = booking.title;
     });
 
-    const request = http.expectOne('http://localhost:3001/bookings/12');
+    const request = http.expectOne('http://localhost:3000/bookings/12');
     expect(request.request.method).toBe('GET');
     request.flush({ id: 12, title: 'Ujian' });
     expect(receivedTitle).toBe('Ujian');
@@ -76,7 +76,7 @@ describe('BookingApi', () => {
       receivedTitle = booking.title;
     });
 
-    const request = http.expectOne('http://localhost:3001/bookings/12');
+    const request = http.expectOne('http://localhost:3000/bookings/12');
     expect(request.request.method).toBe('PATCH');
     expect(request.request.body).toEqual({ title: 'Tajuk baharu' });
     request.flush({ id: 12, title: 'Tajuk baharu' });
@@ -104,7 +104,7 @@ describe('BookingApi', () => {
       receivedId = result.id;
     });
 
-    const request = http.expectOne('http://localhost:3001/bookings');
+    const request = http.expectOne('http://localhost:3000/bookings');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual(booking);
     request.flush({ id: 12 });

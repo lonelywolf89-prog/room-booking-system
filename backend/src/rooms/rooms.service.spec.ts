@@ -46,6 +46,7 @@ describe('RoomsService', () => {
         facilities: { include: { facility: true } },
         bookings: {
           where: { status: 'CONFIRMED', startTime: { gte: expect.any(Date) } },
+          select: { id: true, title: true, bookedByName: true, startTime: true, endTime: true },
           orderBy: { startTime: 'asc' },
         },
       },

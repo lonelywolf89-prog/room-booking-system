@@ -1,0 +1,32 @@
+section { padding: 1.5rem; background: #fff; border-radius: 0.75rem; }
+h2, h3, p { margin: 0; }
+p { color: #526477; line-height: 1.5; margin-top: 0.5rem; }
+.calendar-heading, .month-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.floor-filter { display: grid; gap: 0.4rem; }
+select, .month-actions button { padding: 0.65rem 0.8rem; border: 1px solid #a4b4c4; border-radius: 0.4rem; background: #fff; color: #123047; }
+.month-toolbar { margin: 1.5rem 0 1rem; }
+.month-toolbar h3 { font-size: 1.4rem; }
+.month-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+button { cursor: pointer; }
+button:focus-visible, select:focus-visible { outline: 3px solid #165ca8; outline-offset: -3px; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; min-width: 540px; table-layout: fixed; border-collapse: collapse; }
+th { padding: 0.8rem 0.3rem; background: #edf3f8; font-size: 0.85rem; color: #415a71; }
+td { border: 1px solid #dce4ec; padding: 0; height: 92px; vertical-align: top; }
+td.empty { background: #f5f7fa; }
+.day { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; width: 100%; min-height: 92px; padding: 0.65rem; border: 0; background: white; color: #123047; text-align: left; }
+.day:hover { background: #f0f6fc; }
+.day.selected { background: #e8f1fc; box-shadow: inset 0 0 0 2px #2463a6; }
+.day-number { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; font-weight: 600; }
+.today .day-number { border-radius: 50%; background: #123047; color: white; }
+.today-label { font-size: 0.7rem; color: #415a71; }
+.selection-panel { margin-top: 1.25rem; padding: 1rem; border: 1px solid #dce4ec; border-radius: 0.5rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
+.indicator { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.75rem; line-height: 1.4; }
+.confirmed { color: #1454a1; }
+.cancelled { color: #a32232; }
+.dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.booking-detail { border-top: 1px solid #dce4ec; margin-top: 1rem; padding-top: 1rem; }
+.booking-detail h4 { margin: 0 0 0.4rem; }
+[role="alert"] { color: #a32232; padding: 0.8rem 0; }
+@media (max-width: 600px) { section { padding: 0.8rem; } .month-actions button { font-size: 0.85rem; } }

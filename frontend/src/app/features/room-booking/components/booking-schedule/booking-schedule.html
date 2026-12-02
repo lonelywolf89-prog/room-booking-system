@@ -53,7 +53,7 @@
         </p>
         <p>Oleh: {{ booking.bookedByName }} · Peserta: {{ booking.attendeeCount }}</p>
         <p>Status: {{ booking.status }}</p>
-        @if (booking.status === 'CONFIRMED') {
+        @if (booking.status === 'CONFIRMED' && booking.canManage) {
           <a [routerLink]="['/bookings', booking.id, 'edit']">Edit tempahan</a>
           <button
             type="button"

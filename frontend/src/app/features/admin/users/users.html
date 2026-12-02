@@ -1,0 +1,71 @@
+<section aria-labelledby="users-title">
+  <h2 id="users-title">Pengurusan Pengguna</h2>
+  <p>Cipta akaun pengguna dan urus akses mereka.</p>
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+  @if (success()) { <p class="success" role="status">{{ success() }}</p> }
+
+  <form [formGroup]="form" (ngSubmit)="createUser()">
+    <h3>Tambah pengguna</h3>
+    <div class="fields">
+      <div>
+        <label for="new-username">Nama pengguna</label>
+        <input id="new-username" formControlName="username" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="username-help" required />
+        <small id="username-help">3–32 aksara: huruf, nombor, titik, garis bawah atau sempang.</small>
+        @if (form.controls.username.touched && form.controls.username.invalid) { <p class="error">Semak nama pengguna.</p> }
+      </div>
+      <div>
+        <label for="new-name">Nama penuh</label>
+        <input id="new-name" formControlName="name" maxlength="100" required />
+        @if (form.controls.name.touched && form.controls.name.invalid) { <p class="error">Masukkan nama (maksimum 100 aksara).</p> }
+      </div>
+      <div>
+        <label for="new-email">Emel</label>
+        <input id="new-email" type="email" formControlName="email" maxlength="254" required />
+        @if (form.controls.email.touched && form.controls.email.invalid) { <p class="error">Masukkan emel yang sah.</p> }
+      </div>
+      <div>
+        <label for="new-password">Kata laluan sementara</label>
+        <input id="new-password" type="password" formControlName="temporaryPassword" autocomplete="new-password" minlength="15" maxlength="128" required />
+        <small>15–128 aksara. Ruang dibenarkan.</small>
+        @if (form.controls.temporaryPassword.touched && form.controls.temporaryPassword.invalid) { <p class="error">Kata laluan mesti 15–128 aksara.</p> }
+      </div>
+      <div>
+        <label for="confirm-password">Sahkan kata laluan</label>
+        <input id="confirm-password" type="password" formControlName="confirmPassword" autocomplete="new-password" maxlength="128" required />
+        @if (form.controls.confirmPassword.touched && form.controls.confirmPassword.invalid) { <p class="error">Masukkan pengesahan kata laluan.</p> }
+      </div>
+    </div>
+    <button type="submit" [disabled]="saving() || loading() || changingId() !== null">{{ saving() ? 'Menyimpan...' : 'Cipta pengguna' }}</button>
+  </form>
+
+  <div class="list-heading">
+    <h3>Senarai akaun</h3>
+    <button type="button" (click)="loadUsers()" [disabled]="loading() || saving() || changingId() !== null">Muat semula</button>
+  </div>
+  @if (loading()) { <p role="status">Memuatkan pengguna...</p> }
+  <div class="table-scroll">
+    <table>
+      <caption>Akaun pengguna dan status akses</caption>
+      <thead><tr><th scope="col">Nama pengguna</th><th scope="col">Nama / Emel</th><th scope="col">Peranan</th><th scope="col">Status</th><th scope="col">Tindakan</th></tr></thead>
+      <tbody>
+        @for (user of users(); track user.id) {
+          <tr>
+            <td>{{ user.username }}</td>
+            <td>{{ user.name }}<br /><small>{{ user.email }}</small></td>
+            <td>{{ user.role }}</td>
+            <td>{{ user.isActive ? 'Aktif' : 'Tidak aktif' }}</td>
+            <td>
+              @if (user.role === 'USER' && user.id !== auth.user()?.id) {
+                <button type="button" (click)="toggleStatus(user)" [disabled]="loading() || saving() || changingId() !== null">
+                  {{ changingId() === user.id ? 'Menyimpan...' : user.isActive ? 'Nyahaktifkan' : 'Aktifkan' }}
+                </button>
+              } @else { <span>Akaun admin</span> }
+            </td>
+          </tr>
+        } @empty {
+          @if (!loading() && !error()) { <tr><td colspan="5">Tiada akaun ditemui.</td></tr> }
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

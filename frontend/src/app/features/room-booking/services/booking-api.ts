@@ -6,7 +6,7 @@ import { Booking, BookingStatus, CreateBooking } from '../models/booking';
 @Injectable({ providedIn: 'root' })
 export class BookingApi {
   private readonly http = inject(HttpClient);
-  private readonly url = 'http://localhost:3001/bookings';
+  private readonly url = 'http://localhost:3000/bookings';
 
   getBooking(id: number): Observable<Booking> {
     return this.http.get<Booking>(`${this.url}/${id}`);
